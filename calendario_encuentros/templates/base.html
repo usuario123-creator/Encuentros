@@ -1,0 +1,238 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Calendario de Encuentros</title>
+    <style>
+
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f7f7f7;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #2d70d6;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .menu-jornadas {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            background: white;
+            padding: 10px;
+        }
+
+        .menu-jornadas button,
+        .menu-jornadas a {
+            background: #e6e6e6;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            color: black;
+        }
+
+        .menu-jornadas button:hover,
+        .menu-jornadas a:hover {
+            background: #d0d0d0;
+        }
+
+        .contenedor {
+            padding: 20px;
+        }
+
+        .btn-agregar {
+            display: inline-block;
+            background: #2d70d6;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn-agregar:hover {
+            background: #73abff;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #969191;
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        /* ------------------- FORMULARIO ENCUENTROS ------------------- */
+        .formulario-encuentro {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .formulario-encuentro h2 {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 12px;
+        }
+
+        .campo label {
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .campo select,
+        .campo input {
+            padding: 8px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .botones {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-start;
+        }
+
+        .botones button {
+            padding: 8px 18px;
+            background: #2d70d6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .botones button:hover {
+            background: #73abff;
+        }
+
+        .botones a {
+            padding: 8px 18px;
+            background: #ccc;
+            text-decoration: none;
+            color: black;
+            border-radius: 5px;
+        }
+
+        .botones a:hover {
+            background: #b3b3b3;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>📅 Calendario de Encuentros</h1>
+    </header>
+
+    <!-- MENÚ DE JORNADAS -->
+    <div class="menu-jornadas">
+        {% for jor in jornadas %}
+            <a href="?jornada={{ jor }}"
+               {% if jornada_seleccionada == jor|stringformat:"s" %}style="background:#d3d3ff"{% endif %}>
+               Jornada {{ jor }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- 🔹 FILTROS POR CATEGORÍA Y RAMA -->
+    <form method="get" style="background:white; padding:15px; display:flex; gap:15px; justify-content:center; flex-wrap:wrap;">
+        {% if jornada_seleccionada %}
+            <input type="hidden" name="jornada" value="{{ jornada_seleccionada }}">
+        {% endif %}
+
+        <div>
+            <label><strong>Rama</strong></label><br>
+            <select name="rama" style="padding:8px; min-width:180px;">
+                <option value="">Todas</option>
+                {% for rama in ramas %}
+                    <option value="{{ rama.id }}"
+                        {% if request.GET.rama == rama.id|stringformat:"s" %}selected{% endif %}>
+                        {{ rama.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label><strong>Categoría</strong></label><br>
+            <select name="categoria" style="padding:8px; min-width:180px;">
+                <option value="">Todas</option>
+                {% for categoria in categorias %}
+                    <option value="{{ categoria.id }}"
+                        {% if request.GET.categoria == categoria.id|stringformat:"s" %}selected{% endif %}>
+                        {{ categoria.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="align-self:flex-end;">
+            <button type="submit"
+                style="padding:8px 15px; background:#2d70d6; color:white; border:none; border-radius:5px;">
+                Filtrar
+            </button>
+        </div>
+    </form>
+    <!-- 🔹 FIN FILTROS -->
+
+    <div class="contenedor">
+
+        <!-- CONTENEDOR DE BOTONES -->
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+
+            <!-- Botón izquierdo -->
+            <a href="{% url 'agregar_encuentro' %}" class="btn-agregar">
+                Agregar Encuentro
+            </a>
+
+            <!-- Botón derecho -->
+            <a href="{% url 'notificar_encuentro' %}" class="btn-agregar">
+                🔔 Notificar
+            </a>
+
+        </div>
+
+        <hr><br>
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    <footer class="footer">
+        2025 IMCUFIDE Villa del Carbón. Todos los derechos reservados
+    </footer>
+
+</body>
+</html>

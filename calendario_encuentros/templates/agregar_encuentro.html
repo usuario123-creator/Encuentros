@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="formulario-encuentro" style="max-width: 400px; margin: 20px auto;">
+
+    <h2 style="text-align: center; margin-bottom: 20px;">Agregar Encuentro</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_id_torneo" style="width: 130px; font-weight: 600;">🏆 Torneo:</label>
+            {{ form.id_torneo }}
+        </div>
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_id_rama" style="width: 130px; font-weight: 600;">👥 Rama:</label>
+            <select id="id_id_rama" name="id_rama" style="flex: 1; padding: 5px;">
+                <option value="">-----</option>
+                {% for rama in ramas %}
+                    <option value="{{ rama.id_rama }}">{{ rama.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_categoria" style="width: 130px; font-weight: 600;">💪 Categoría:</label>
+            <select id="id_categoria" name="categoria" style="flex: 1; padding: 5px;">
+                <option value="">-----</option>
+                {% for cat in categorias %}
+                    <option value="{{ cat.id }}">{{ cat.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_equipo_local" style="width: 130px; font-weight: 600;">🏠 Equipo Local:</label>
+            <select id="id_equipo_local" name="equipo_local" style="flex: 1; padding: 5px;">
+                <option value="">-----</option>
+            </select>
+        </div>
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_equipo_visitante" style="width: 130px; font-weight: 600;">🚗 Equipo Visitante:</label>
+            <select id="id_equipo_visitante" name="equipo_visitante" style="flex: 1; padding: 5px;">
+                <option value="">-----</option>
+            </select>
+        </div>
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_id_arbitro" style="width: 130px; font-weight: 600;">👤 Árbitro:</label>
+            {{ form.id_arbitro }}
+        </div>
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_fecha" style="width: 130px; font-weight: 600;">📅 Fecha:</label>
+            {{ form.fecha }}
+        </div>
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_hora" style="width: 130px; font-weight: 600;">🕑 Hora:</label>
+            {{ form.hora }}
+        </div>
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_lugar" style="width: 130px; font-weight: 600;">📍 Lugar:</label>
+            {{ form.lugar }}
+        </div>
+
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+            <label for="id_jornada" style="width: 130px; font-weight: 600;">⚔️ Jornada:</label>
+            {{ form.jornada }}
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" style="padding: 8px 16px; margin-right: 10px; background-color: #2d70d6; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                Guardar
+            </button>
+            <a href="{% url 'calendario' %}" style="padding: 8px 16px; background: #ccc; color: #333; text-decoration: none; border-radius: 5px;">Cancelar</a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+function cargarEquipos() {
+    let ramaId = document.getElementById('id_id_rama').value;
+    let categoriaId = document.getElementById('id_categoria').value;
+
+    fetch(`/ajax/cargar-equipos/?id_rama=${ramaId}&id_categoria=${categoriaId}`)
+        .then(response => response.json())
+        .then(data => {
+            let localSelect = document.getElementById('id_equipo_local');
+            let visitanteSelect = document.getElementById('id_equipo_visitante');
+
+            localSelect.innerHTML = '<option value="">-----</option>';
+            visitanteSelect.innerHTML = '<option value="">-----</option>';
+
+            data.forEach(function(equipo) {
+                localSelect.add(new Option(equipo.nombre, equipo.id));
+                visitanteSelect.add(new Option(equipo.nombre, equipo.id));
+            });
+        });
+}
+
+document.getElementById('id_id_rama').addEventListener('change', cargarEquipos);
+document.getElementById('id_categoria').addEventListener('change', cargarEquipos);
+</script>
+{% endblock %}

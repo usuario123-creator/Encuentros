@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .card-detalles {
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 25px;
+        border: 1px solid #ddd;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .titulo-encuentro {
+        font-size: 1.6rem;
+        font-weight: bold;
+        color: #1a73e8;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .card-detalles p {
+        font-size: 1.1rem;
+        margin: 6px 0;
+    }
+
+    .botonera {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .btn-custom {
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: 0.2s ease-in-out;
+        display: inline-block;
+        text-decoration: none;
+    }
+
+    .btn-edit {
+        background-color: #f4b400;
+        color: white;
+    }
+    .btn-edit:hover {
+        background-color: #d89f00;
+    }
+
+    .btn-delete {
+        background-color: #d93025;
+        color: white;
+    }
+    .btn-delete:hover {
+        background-color: #b52a20;
+    }
+
+    .btn-back {
+        background-color: #1a73e8;
+        color: white;
+    }
+    .btn-back:hover {
+        background-color: #155fc2;
+    }
+</style>
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-4">Detalles del Encuentro</h2>
+
+    <div class="card-detalles">
+
+        <h3 class="titulo-encuentro">
+            {{ encuentro.equipo_local }} vs {{ encuentro.equipo_visitante }}
+        </h3>
+
+        <p><strong>Equipo Local:</strong> {{ encuentro.equipo_local }}</p>
+        <p><strong>Equipo Visitante:</strong> {{ encuentro.equipo_visitante }}</p>
+
+        <hr>
+
+        <p><strong>Fecha:</strong> {{ encuentro.fecha }}</p>
+        <p><strong>Hora:</strong> {{ encuentro.hora }}</p>
+        <p><strong>Lugar:</strong> {{ encuentro.lugar }}</p>
+
+        <hr>
+
+        <p><strong>Jornada:</strong> {{ encuentro.jornada }}</p>
+        <p><strong>Árbitro:</strong> {{ encuentro.id_arbitro }}</p>
+    </div>
+
+    <div class="botonera">
+
+        <a href="{% url 'editar_encuentro' encuentro.id_encuentro %}" 
+           class="btn-custom btn-edit">
+            ✏️ Editar Encuentro
+        </a>
+
+        <a href="{% url 'eliminar_encuentro' encuentro.id_encuentro %}" 
+           class="btn-custom btn-delete"
+           onclick="return confirm('¿Seguro que deseas eliminar este encuentro?');">
+            🗑️ Eliminar
+        </a>
+
+        <a href="/" class="btn-custom btn-back">
+            📅 Volver al Calendario
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
